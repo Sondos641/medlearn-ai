@@ -146,8 +146,21 @@ const StudentDashboard = () => {
             <div className="ml-modules">
               <button type="button" className="ml-module" onClick={() => navigate('/student/learning')}><span className="ml-module-icon"><Icon name="learning" size={22}/></span><span className="ml-module-text"><strong>Learning</strong><span>Ask questions and study with your AI assistant.</span><em>Open learning →</em></span></button>
               <button type="button" className="ml-module" onClick={() => inProgress ? resume(inProgress.session_id) : navigate('/student/practice')}><span className="ml-module-icon ml-teal"><Icon name="practice" size={22}/></span><span className="ml-module-text"><strong>Virtual patient practice</strong><span>Interview patients and assess clinical findings.</span><em>{inProgress ? 'Resume practice →' : 'Start practicing →'}</em></span></button>
-              <div className="ml-module ml-module-upcoming"><span className="ml-module-icon"><Icon name="evaluation" size={22}/></span><span className="ml-module-text"><strong>Evaluation <small className="ml-soon">Coming soon</small></strong><span>Structured assessments and performance feedback.</span><em>Not yet available</em></span></div>
-            </div>
+<button
+  type="button"
+  className="ml-module"
+  onClick={() => navigate('/student/evaluation')}
+>
+  <span className="ml-module-icon">
+    <Icon name="evaluation" size={22}/>
+  </span>
+
+  <span className="ml-module-text">
+    <strong>Evaluation</strong>
+    <span>Review your practice evaluations, scores, and clinical feedback.</span>
+    <em>View evaluations →</em>
+  </span>
+</button>            </div>
           </section>
 
           <section className="ml-section ml-activity-section" aria-labelledby="ml-activity-title"><div className="ml-section-heading"><div><h2 id="ml-activity-title">Recent activity</h2><p>Pick up where you left off</p></div></div>

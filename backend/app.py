@@ -1044,7 +1044,57 @@ def student_stats(user_id):
         return jsonify({"error": str(e)}), 500    
 
 
-    
+
+@app.route("/student/<user_id>/evaluations", methods=["GET"])
+def student_evaluations(user_id):
+    try:
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+
+            rows = conn.execute("""
+                SELECT session_id, session_data, created_at, updated_at
+                FROM practice_sessions
+                WHERE user_id = ?
+                ORDER BY created_at DESC
+            """, (user_id,)).fetchall()
+
+        evaluations = []
+
+        for row in rows:
+            session = json.loads(row["session_data"])
+            evaluation = session.get("evaluation")
+
+            if not evaluation:
+                continue
+
+            case_data = session.get("case_data", {})
+            student_view = case_data.get("student_view", {})
+
+            evaluations.append({
+                "session_id": row["session_id"],
+                "title": student_view.get(
+                    "chief_complaint", "Practice Session"
+                ),
+                "system": session.get("system", ""),
+                "difficulty": session.get("difficulty", ""),
+                "score": evaluation.get("score"),
+                "total_marks": evaluation.get("total_marks"),
+                "criteria": evaluation.get("criteria", []),
+                "feedback": evaluation.get("feedback", {}),
+                "created_at": row["created_at"],
+                "updated_at": row["updated_at"]
+            })
+
+        return jsonify({
+            "success": True,
+            "evaluations": evaluations
+        })
+
+    except Exception as e:
+        print("STUDENT EVALUATIONS ERROR:", str(e))
+        return jsonify({"error": str(e)}), 500
+
+
 @app.route("/student/<user_id>/practice/<session_id>", methods=["GET"])
 def resume_practice(user_id, session_id):
     try:

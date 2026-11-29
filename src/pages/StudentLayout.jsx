@@ -18,8 +18,12 @@ export default function StudentLayout({ isDarkMode, onToggleTheme, onLogout, mob
   const [localOpen, setLocalOpen] = useState(false);
   const isOpen = mobileOpen || localOpen;
   const close = () => { setLocalOpen(false); onClose(); };
-  const links = [ ['Dashboard','dashboard','/student/dashboard'], ['Learning','learning','/student/learning'], ['Practice','practice','/student/practice'] ];
-  return <>
+const links = [
+  ['Dashboard', 'dashboard', '/student/dashboard'],
+  ['Learning', 'learning', '/student/learning'],
+  ['Practice', 'practice', '/student/practice'],
+  ['Evaluation', 'evaluation', '/student/evaluation']
+];  return <>
     <button type="button" className="student-mobile-toggle" aria-label="Open navigation" onClick={() => setLocalOpen(true)}>☰</button>
     {isOpen && <button className="student-nav-backdrop" type="button" aria-label="Close navigation" onClick={close} />}
     <aside className={`student-sidebar ${isOpen ? 'student-sidebar-open' : ''}`} aria-label="Student navigation">
@@ -29,7 +33,6 @@ export default function StudentLayout({ isDarkMode, onToggleTheme, onLogout, mob
         {links.map(([label, icon, path]) => <NavLink key={path} to={path} onClick={close} className={({isActive}) => `student-nav-link ${isActive ? 'active' : ''}`}><Icon name={icon}/>{label}</NavLink>)}
       </nav>
       <div className="student-nav-heading student-coming-heading">COMING LATER</div>
-      <div className="student-nav-link student-nav-unavailable"><Icon name="evaluation"/>Evaluation <small>Soon</small></div>
       <div className="student-nav-link student-nav-unavailable"><Icon name="progress"/>Progress <small>Soon</small></div>
       <div className="student-nav-bottom">
         <button type="button" className="student-nav-link" onClick={onToggleTheme}><Icon name={isDarkMode ? 'sun' : 'moon'}/>{isDarkMode ? 'Light appearance' : 'Dark appearance'}</button>
