@@ -50,6 +50,7 @@ const StudentDashboard = () => {
     return () => controller.abort();
   }, [user?.id]);
 
+
   useEffect(() => {
     if (!user?.id) return;
     const controller = new AbortController();
@@ -70,6 +71,7 @@ const StudentDashboard = () => {
     load();
     return () => controller.abort();
   }, [user?.id]);
+
 
   const toggleDarkMode = () => {
     const next = !isDarkMode;
