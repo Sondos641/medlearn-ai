@@ -351,19 +351,15 @@ You must return one result for EVERY rubric criterion.
             f"received {len(returned_criteria)}."
         )
 
-    expected_ids = {
-        criterion["id"]
-        for criterion in criteria
-    }
+    expected_ids = [criterion["id"] for criterion in criteria]
+    returned_ids = [criterion.get("id") for criterion in returned_criteria]
 
-    returned_ids = {
-        criterion.get("id")
-        for criterion in returned_criteria
-    }
-
-    if expected_ids != returned_ids:
+    if (
+        len(returned_ids) != len(set(returned_ids))
+        or set(expected_ids) != set(returned_ids)
+    ):
         raise ValueError(
-            "Evaluator returned incorrect rubric criterion IDs."
+            "Evaluator returned missing, duplicate, or incorrect rubric criterion IDs."
         )
 
     # --------------------------------------------------------
