@@ -5,6 +5,19 @@ import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useLocation, NavLink } from 'react-router-dom';
 import Patient3DViewer from '../components/Patient3DViewer';
 import './StudentPractice.css';
+
+// Lightweight clinical line icons; no additional icon package required.
+const ClinicalActionIcon = ({ type }) => {
+  const paths = {
+    inspect: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+    palpate: <><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7c0 4-3 7-7 7h-2c-2 0-3.5-1-4.5-2.5L3 14a1.6 1.6 0 0 1 2.5-2Z"/></>,
+    auscultate: <><path d="M6 3v6a4 4 0 0 0 8 0V3M4 3h4m4 0h4M10 13v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/></>,
+    circulation: <><path d="M2 12h4l3-6 4 12 3-6h6"/></>,
+    edema: <><path d="M8 3v7l-2 5v6h11v-5l-3-6V3"/><path d="M8 10h6M6 17h11"/></>,
+  };
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[type] || paths.inspect}</svg>;
+};
+
 const StudentPractice = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -343,21 +356,21 @@ const handleResumePractice = async (resumeSessionId) => {
     }
   };
   const physicalActions = [
-    { id: '1', label: 'Inspect Precordium', icon: '👁️' },
-    { id: '2', label: 'Palpate Apex Beat', icon: '🖐️' },
-    { id: '3', label: 'Check LV Heave', icon: '🖐️' },
-    { id: '4', label: 'Check Thrills', icon: '🖐️' },
-    { id: '5', label: 'Auscultate Heart with Diaphragm', icon: '🩺' },
-    { id: '6', label: 'Auscultate Apex with Bell', icon: '🩺' },
-    { id: '7', label: 'Assess JVP at 45°', icon: '👁️' },
-    { id: '8', label: 'Auscultate Carotids', icon: '🩺' },
-    { id: '9', label: 'Inspect Upper Extremities', icon: '👁️' },
-    { id: '10', label: 'Palpate Upper Pulses', icon: '🖐️' },
-    { id: '11', label: 'Inspect Lower Extremities', icon: '👁️' },
-    { id: '12', label: 'Palpate Lower Pulses', icon: '🖐️' },
-    { id: '13', label: 'Assess & Grade Edema', icon: '🦵' },
-    { id: '14', label: 'Upper Capillary Refill', icon: '🖐️' },
-    { id: '15', label: 'Lower Capillary Refill', icon: '🦶' },
+    { id: '1', label: 'Inspect Precordium', icon: 'inspect' },
+    { id: '2', label: 'Palpate Apex Beat', icon: 'palpate' },
+    { id: '3', label: 'Check LV Heave', icon: 'palpate' },
+    { id: '4', label: 'Check Thrills', icon: 'palpate' },
+    { id: '5', label: 'Auscultate Heart with Diaphragm', icon: 'auscultate' },
+    { id: '6', label: 'Auscultate Apex with Bell', icon: 'auscultate' },
+    { id: '7', label: 'Assess JVP at 45°', icon: 'inspect' },
+    { id: '8', label: 'Auscultate Carotids', icon: 'auscultate' },
+    { id: '9', label: 'Inspect Upper Extremities', icon: 'inspect' },
+    { id: '10', label: 'Palpate Upper Pulses', icon: 'circulation' },
+    { id: '11', label: 'Inspect Lower Extremities', icon: 'inspect' },
+    { id: '12', label: 'Palpate Lower Pulses', icon: 'circulation' },
+    { id: '13', label: 'Assess & Grade Edema', icon: 'edema' },
+    { id: '14', label: 'Upper Capillary Refill', icon: 'circulation' },
+    { id: '15', label: 'Lower Capillary Refill', icon: 'circulation' },
   ];
 
   // Keep existing action IDs: the Flask assessment endpoint depends on them.
@@ -527,7 +540,7 @@ const handleResumePractice = async (resumeSessionId) => {
               ) : (
                 <div className="practice-exam-layout" role="tabpanel">
                   <div className="practice-model-panel"><div className="practice-panel-heading"><div><h3>Interactive patient</h3><p>Click a body region or choose one below.</p></div><span className="practice-panel-pill">3D EXAM</span></div><div className="practice-model-stage"><Patient3DViewer sex={patient?.sex} selectedRegion={selectedBodyRegion} onSelectRegion={setSelectedBodyRegion}/></div><div className="practice-region-choices">{bodyRegions.map(region => <button key={region.id} type="button" aria-pressed={selectedBodyRegion === region.id} className={selectedBodyRegion === region.id ? 'selected' : ''} onClick={() => setSelectedBodyRegion(region.id)}>{region.label}</button>)}</div></div>
-                  <div className="practice-exam-right"><div className="practice-actions-panel"><div className="practice-panel-heading"><div><h3>{selectedBodyRegionInfo.label}</h3><p>Select an assessment to perform.</p></div></div><div className="practice-action-list">{visiblePhysicalActions.map(action => <button type="button" key={action.id} onClick={() => handlePhysicalAssessment(action)} disabled={Boolean(activeAssessment)}><span>{action.icon}</span><span>{activeAssessment === action.id ? 'Assessing…' : action.label}</span><span className="practice-action-arrow">→</span></button>)}</div>{assessmentError && <p role="alert" className="practice-error">{assessmentError}</p>}</div><div className="practice-findings-panel"><div className="practice-panel-heading"><div><h3>Examination findings</h3><p>Only performed assessments are revealed.</p></div><span className="practice-panel-pill">{assessmentHistory.length} PERFORMED</span></div><div className="practice-findings-list">{assessmentHistory.length === 0 ? <p className="practice-findings-empty">Your examination findings will appear here.</p> : assessmentHistory.map((result,index) => <article key={result.id || index} className="practice-finding"><strong>{result.label}</strong><small>{result.technique}{result.tool ? ` · ${result.tool}` : ''}</small><p>{result.finding}</p></article>)}</div></div></div>
+                  <div className="practice-exam-right"><div className="practice-actions-panel"><div className="practice-panel-heading"><div><h3>{selectedBodyRegionInfo.label}</h3><p>Select an assessment to perform.</p></div></div><div className="practice-action-list">{visiblePhysicalActions.map(action => <button type="button" key={action.id} onClick={() => handlePhysicalAssessment(action)} disabled={Boolean(activeAssessment)}><span className="practice-action-icon"><ClinicalActionIcon type={action.icon} /></span><span>{activeAssessment === action.id ? 'Assessing…' : action.label}</span><span className="practice-action-arrow">→</span></button>)}</div>{assessmentError && <p role="alert" className="practice-error">{assessmentError}</p>}</div><div className="practice-findings-panel"><div className="practice-panel-heading"><div><h3>Examination findings</h3><p>Only performed assessments are revealed.</p></div><span className="practice-panel-pill">{assessmentHistory.length} PERFORMED</span></div><div className="practice-findings-list">{assessmentHistory.length === 0 ? <p className="practice-findings-empty">Your examination findings will appear here.</p> : assessmentHistory.map((result,index) => <article key={result.id || index} className="practice-finding"><strong>{result.label}</strong><small>{result.technique}{result.tool ? ` · ${result.tool}` : ''}</small><p>{result.finding}</p></article>)}</div></div></div>
                 </div>
               )}
             </div>

@@ -125,3 +125,7 @@
 .practice-rubric-list li{counter-increment:rubric;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--background);color:var(--text);font-size:13px;line-height:1.5}
 .practice-rubric-list li:before{content:counter(rubric);color:var(--primary);font-weight:700;min-width:20px}
 @media(max-width:700px){.practice-report-grid,.practice-rubric-list{grid-template-columns:1fr}.practice-report-field:first-child{grid-column:auto}}
+
+/* Clinical line icons for physical examination actions */
+.practice-action-list button .practice-action-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:var(--p-soft);color:var(--primary)}
+.practice-action-list button .practice-action-icon svg{display:block;width:19px;height:19px}
