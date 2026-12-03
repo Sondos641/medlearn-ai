@@ -63,70 +63,76 @@ from database import DB_PATH
 
 
 def initialize_dataset():
-    """Create missing shared accounts without overwriting existing data."""
+    """Create missing accounts while preserving existing IDs and data."""
 
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
 
-        # Create faculty accounts first
+        faculty_id_map = {}
+
+        # Find existing faculty by email or create missing accounts
         for faculty in FACULTY_MEMBERS:
-            account = conn.execute("""
+            rows = conn.execute("""
                 SELECT id, name, email, role
                 FROM users
                 WHERE id = ? OR email = ?
             """, (faculty["id"], faculty["email"])).fetchall()
 
-            if account:
-                if len(account) != 1:
-                    raise ValueError(
-                        f"Conflicting faculty account: {faculty['email']}"
-                    )
+            if len(rows) > 1:
+                raise ValueError(
+                    f"Conflicting faculty records: {faculty['email']}"
+                )
 
-                existing = account[0]
+            if rows:
+                existing = rows[0]
 
                 if (
-                    existing["id"] != faculty["id"]
-                    or existing["name"] != faculty["name"]
-                    or existing["email"] != faculty["email"]
+                    existing["email"] != faculty["email"]
                     or existing["role"] != "faculty"
                 ):
                     raise ValueError(
                         f"Faculty account conflict: {faculty['email']}"
                     )
 
-                continue
+                actual_id = existing["id"]
+            else:
+                actual_id = faculty["id"]
 
-            conn.execute("""
-                INSERT INTO users (id, name, email, password_hash, role)
-                VALUES (?, ?, ?, ?, 'faculty')
-            """, (
-                faculty["id"],
-                faculty["name"],
-                faculty["email"],
-                generate_password_hash(FACULTY_PASSWORD)
-            ))
+                conn.execute("""
+                    INSERT INTO users (
+                        id, name, email, password_hash, role
+                    )
+                    VALUES (?, ?, ?, ?, 'faculty')
+                """, (
+                    actual_id,
+                    faculty["name"],
+                    faculty["email"],
+                    generate_password_hash(FACULTY_PASSWORD)
+                ))
 
-        # Create student accounts
+            faculty_id_map[faculty["id"]] = actual_id
+
+        # Create missing students and map their faculty IDs
         for student_id, name, email, faculty_id in STUDENTS:
-            account = conn.execute("""
+            actual_faculty_id = faculty_id_map[faculty_id]
+
+            rows = conn.execute("""
                 SELECT id, name, email, role, faculty_id
                 FROM users
                 WHERE id = ? OR email = ?
             """, (student_id, email)).fetchall()
 
-            if account:
-                if len(account) != 1:
-                    raise ValueError(
-                        f"Conflicting student account: {email}"
-                    )
+            if len(rows) > 1:
+                raise ValueError(
+                    f"Conflicting student records: {email}"
+                )
 
-                existing = account[0]
+            if rows:
+                existing = rows[0]
 
                 if (
-                    existing["id"] != student_id
-                    or existing["name"] != name
-                    or existing["email"] != email
+                    existing["email"] != email
                     or existing["role"] != "student"
                 ):
                     raise ValueError(
@@ -137,11 +143,12 @@ def initialize_dataset():
                     conn.execute("""
                         UPDATE users
                         SET faculty_id = ?
-                        WHERE id = ? AND faculty_id IS NULL
-                    """, (faculty_id, student_id))
-                elif existing["faculty_id"] != faculty_id:
+                        WHERE id = ?
+                    """, (actual_faculty_id, existing["id"]))
+
+                elif existing["faculty_id"] != actual_faculty_id:
                     raise ValueError(
-                        f"Faculty assignment conflict for {email}"
+                        f"Faculty assignment conflict: {email}"
                     )
 
                 continue
@@ -156,8 +163,7 @@ def initialize_dataset():
                 name,
                 email,
                 generate_password_hash(STUDENT_PASSWORD),
-                faculty_id
+                actual_faculty_id
             ))
 
     print("MedLearn AI shared dataset initialized successfully.")
-
